@@ -1,0 +1,56 @@
+meta {
+  name: Create team with players
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let acronym = "";
+  for (let i = 0; i < 3; i++) {
+    acronym += letters.charAt(Math.floor(Math.random() * letters.length));
+  }
+  bru.setVar("randomAcronym", acronym);
+}
+
+body:json {
+  {
+    "name": "Bruno Team FC",
+    "acronym": "{{randomAcronym}}",
+    "budget": 50000000.00,
+    "players": [
+      { "name": "John Doe", "position": "FW" },
+      { "name": "Jane Doe", "position": "GK" }
+    ]
+  }
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.status).to.eql(201);
+  });
+
+  test("Location header targets the created team", function() {
+    const location = res.getHeader("location");
+    expect(location).to.include("/api/v1/teams/");
+  });
+
+  test("payload is persisted with players", function() {
+    const body = res.getBody();
+    expect(body.name).to.eql("Bruno Team FC");
+    expect(body.acronym).to.eql(bru.getVar("randomAcronym"));
+    expect(body.budget).to.eql(50000000);
+    expect(body.players.length).to.eql(2);
+  });
+
+  test("remember the created identifier", function() {
+    bru.setVar("createdTeamId", res.getBody().id);
+    expect(res.getBody().id).to.be.a("number");
+  });
+}

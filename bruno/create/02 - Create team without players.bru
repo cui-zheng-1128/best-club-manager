@@ -1,0 +1,41 @@
+meta {
+  name: Create team without players
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let acronym = "";
+  for (let i = 0; i < 3; i++) {
+    acronym += letters.charAt(Math.floor(Math.random() * letters.length));
+  }
+  bru.setVar("randomAcronym", acronym);
+}
+
+body:json {
+  {
+    "name": "Bruno Empty FC",
+    "acronym": "{{randomAcronym}}",
+    "budget": 10000000.00
+  }
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.status).to.eql(201);
+  });
+
+  test("players default to an empty array", function() {
+    const body = res.getBody();
+    expect(body.name).to.eql("Bruno Empty FC");
+    expect(Array.isArray(body.players)).to.eql(true);
+    expect(body.players.length).to.eql(0);
+  });
+}

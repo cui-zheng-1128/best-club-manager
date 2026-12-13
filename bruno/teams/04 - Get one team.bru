@@ -1,0 +1,32 @@
+meta {
+  name: Get one team
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams/1
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.eql(200);
+  });
+
+  test("seeded team is returned with its players", function() {
+    const body = res.getBody();
+    expect(body.id).to.eql(1);
+    expect(body.acronym).to.eql("NIC");
+    expect(body.players.length).to.be.greaterThan(0);
+  });
+
+  test("every player has a valid position", function() {
+    const allowed = ["GK", "DF", "MF", "FW"];
+    for (const player of res.getBody().players) {
+      expect(allowed).to.include(player.position);
+      expect(player.name.length).to.be.greaterThan(0);
+    }
+  });
+}

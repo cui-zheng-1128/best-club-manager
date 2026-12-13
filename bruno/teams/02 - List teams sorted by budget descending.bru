@@ -1,0 +1,35 @@
+meta {
+  name: List teams sorted by budget descending
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams?page=0&size=5&sort=budget&direction=desc
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.eql(200);
+  });
+
+  test("server applies the requested sort", function() {
+    const body = res.getBody();
+    expect(body.sort).to.include("budget,desc");
+    expect(body.sort).to.include("id,asc");
+    expect(body.content.length).to.eql(5);
+  });
+
+  test("budgets are non-increasing", function() {
+    const content = res.getBody().content;
+    for (let i = 1; i < content.length; i++) {
+      expect(content[i].budget).to.be.at.most(content[i - 1].budget);
+    }
+  });
+
+  test("the seeded highest budget comes first", function() {
+    expect(res.getBody().content[0].acronym).to.eql("PSG");
+  });
+}

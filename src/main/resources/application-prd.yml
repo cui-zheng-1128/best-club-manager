@@ -1,0 +1,6 @@
+# Production overrides. Activated with --spring.profiles.active=prd.
+spring:
+  h2:
+    console:
+      # Never expose the database admin UI in production.
+      enabled: false

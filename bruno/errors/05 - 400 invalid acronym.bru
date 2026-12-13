@@ -1,0 +1,31 @@
+meta {
+  name: 400 invalid acronym
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Invalid Acronym FC",
+    "acronym": "TOOLONG",
+    "budget": 1000.00
+  }
+}
+
+tests {
+  test("status 400", function() {
+    expect(res.status).to.eql(400);
+  });
+
+  test("the acronym field is reported as invalid", function() {
+    const errors = res.getBody().errors;
+    const fields = errors.map(function(error) { return error.field; });
+    expect(fields).to.include("acronym");
+  });
+}

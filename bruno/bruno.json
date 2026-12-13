@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "best-club-manager",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

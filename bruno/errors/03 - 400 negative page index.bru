@@ -1,0 +1,23 @@
+meta {
+  name: 400 negative page index
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams?page=-1
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 400", function() {
+    expect(res.status).to.eql(400);
+  });
+
+  test("validation errors are listed", function() {
+    const body = res.getBody();
+    expect(body.detail).to.eql("Request parameter validation failed.");
+    expect(body.errors.length).to.be.greaterThan(0);
+  });
+}

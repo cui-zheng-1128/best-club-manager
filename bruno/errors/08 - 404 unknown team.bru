@@ -1,0 +1,21 @@
+meta {
+  name: 404 unknown team
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function() {
+    expect(res.status).to.eql(404);
+  });
+
+  test("problem detail names the missing team", function() {
+    expect(res.getBody().detail).to.include("999999");
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: 400 negative budget
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Negative Budget FC",
+    "acronym": "NEG",
+    "budget": -1.00
+  }
+}
+
+tests {
+  test("status 400", function() {
+    expect(res.status).to.eql(400);
+  });
+
+  test("the budget field is reported as invalid", function() {
+    const errors = res.getBody().errors;
+    const fields = errors.map(function(error) { return error.field; });
+    expect(fields).to.include("budget");
+  });
+}

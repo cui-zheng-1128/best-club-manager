@@ -1,0 +1,24 @@
+meta {
+  name: Created team is retrievable
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams/{{createdTeamId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.eql(200);
+  });
+
+  test("the read model matches the creation payload", function() {
+    const body = res.getBody();
+    expect(body.id).to.eql(Number(bru.getVar("createdTeamId")));
+    expect(body.name).to.eql("Bruno Team FC");
+    expect(body.players.length).to.eql(2);
+  });
+}

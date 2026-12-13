@@ -1,0 +1,30 @@
+meta {
+  name: 400 missing team name
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "acronym": "NON",
+    "budget": 1000.00
+  }
+}
+
+tests {
+  test("status 400", function() {
+    expect(res.status).to.eql(400);
+  });
+
+  test("the name field is reported as invalid", function() {
+    const errors = res.getBody().errors;
+    const fields = errors.map(function(error) { return error.field; });
+    expect(fields).to.include("name");
+  });
+}

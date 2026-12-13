@@ -1,0 +1,29 @@
+meta {
+  name: 409 duplicate acronym
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Duplicate Nice",
+    "acronym": "NIC",
+    "budget": 1000.00
+  }
+}
+
+tests {
+  test("status 409", function() {
+    expect(res.status).to.eql(409);
+  });
+
+  test("problem detail names the conflicting acronym", function() {
+    expect(res.getBody().detail).to.include("NIC");
+  });
+}

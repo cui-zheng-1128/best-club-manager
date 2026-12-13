@@ -1,0 +1,29 @@
+meta {
+  name: 415 unsupported media type
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/teams
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  not json
+}
+
+tests {
+  test("status 415", function() {
+    expect(res.status).to.eql(415);
+  });
+
+  test("problem detail explains the rejected content type", function() {
+    expect(res.getBody().detail).to.eql("Content type not supported.");
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: List teams sorted by acronym ascending
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/teams?page=0&size=20&sort=acronym&direction=asc
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.eql(200);
+  });
+
+  test("server applies the requested sort", function() {
+    const body = res.getBody();
+    expect(body.sort).to.include("acronym,asc");
+    expect(body.content.length).to.be.greaterThan(0);
+  });
+
+  test("acronyms are non-decreasing", function() {
+    const content = res.getBody().content;
+    for (let i = 1; i < content.length; i++) {
+      expect(content[i].acronym.localeCompare(content[i - 1].acronym)).to.be.at.least(0);
+    }
+  });
+}
